@@ -1,23 +1,203 @@
+<!-- FULL ANIMATED VERSION WITH LOADING SCREEN + MODERN UI -->
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sorry Page</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Roboto&display=swap"
-    rel="stylesheet"
-  />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Animated Notes</title>
+
   <style>
-    body {
-      font-family: 'Roboto', sans-serif;
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+    :root{
+      --bg-start:#0a0f1c;
+      --bg-end:#111726;
+      --card:#161b22;
+      --accent:#7c3aed;
+      --accent2:#06b6d4;
+      --text:#e6eef8;
+      --muted:#8b9bb5;
     }
+
+    *{box-sizing:border-box; font-family:Inter}
+    body{margin:0;background:linear-gradient(var(--bg-start),var(--bg-end));color:var(--text);height:100vh;overflow:hidden}
+
+    /* ------------ Loading Screen -------------- */
+    #loader{
+      position:fixed;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#0009;z-index:100;
+      animation:fadeOut 0.5s ease forwards; animation-delay:1.3s;
+    }
+    @keyframes fadeOut{to{opacity:0;visibility:hidden}}
+    .spinner{
+      width:50px;height:50px;border-radius:50%;border:5px solid #444;border-top-color:var(--accent);animation:spin 0.8s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* ------------ Login Modal -------------- */
+    .modal{position:fixed;top:0;left:0;width:100%;height:100%;background:#000c;display:flex;align-items:center;justify-content:center;z-index:20}
+    .modal-card{width:340px;background:var(--card);padding:20px;border-radius:14px;box-shadow:0 8px 30px #0007;animation:pop .4s ease}
+    @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+    .input{width:100%;padding:12px;border:none;border-radius:8px;margin-top:12px;background:#0d1117;color:white}
+    .btn{padding:12px 14px;border-radius:8px;border:none;cursor:pointer;margin-top:12px;font-weight:600}
+    .primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#000}
+    .sec{background:#30363d;color:white}
+
+    /* ------------ Main Layout -------------- */
+    #mainUI{display:none;height:100vh;overflow:hidden;padding:20px;animation:fadeIn .4s ease}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+    .container{display:grid;grid-template-columns:300px 1fr;gap:20px;height:100%}
+
+    /* Sidebar */
+    .sidebar{background:var(--card);padding:15px;border-radius:14px;height:100%;display:flex;flex-direction:column}
+    .note-item{padding:12px;border-radius:10px;background:#0f131a;cursor:pointer;margin-bottom:8px;transition:.2s}
+    .note-item:hover{background:#1a212d;transform:translateY(-2px)}
+    .note-item.active{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#000;font-weight:700}
+
+    /* Editor */
+    .editor{background:var(--card);padding:20px;border-radius:14px;height:100%;display:flex;flex-direction:column}
+    #noteBody{flex:1;overflow-y:auto;margin-top:10px;padding:10px;background:#0d1117;border-radius:10px}
+    #noteTitle{padding:10px;border:none;width:100%;font-size:18px;border-radius:8px;background:#0d1117;color:white}
+
+    /* Floating Buttons */
+    .fab{position:fixed;right:25px;bottom:25px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#000;border:none;width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:28px;box-shadow:0 8px 20px #0008;animation:pop .3s ease}
   </style>
 </head>
-<body class="flex items-center justify-center min-h-screen bg-white p-4">
-  <div class="w-full max-w-md bg-gray-300 rounded-3xl border border-gray-400 flex flex-col items-start px-6 py-8">
-    <h2 class="text-gray-600 font-extrabold text-3xl leading-none mb-2">Sorry!</h2>
-    <p class="text-gray-600 text-lg">This site is temporarily unavailable.</p>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loader"><div class="spinner"></div></div>
+
+<!-- LOGIN MODAL -->
+<div id="authModal" class="modal">
+  <div class="modal-card">
+    <h2>Welcome Back</h2>
+    <input id="email" class="input" placeholder="Email" />
+    <input id="password" class="input" placeholder="Password" type="password" />
+    <button id="loginBtn" class="btn primary">Login</button>
+    <button id="signupBtn" class="btn sec">Signup</button>
   </div>
+</div>
+
+<!-- MAIN UI -->
+<div id="mainUI">
+  <div class="container">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <h2>Your Notes</h2>
+      <div id="noteList" style="overflow-y:auto;flex:1"></div>
+      <button id="logoutBtn" class="btn sec">Logout</button>
+    </div>
+
+    <!-- EDITOR -->
+    <div class="editor">
+      <input id="noteTitle" placeholder="Note title..." />
+      <div id="noteBody" contenteditable="true">Start typing...</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FAB BUTTON -->
+<button id="newNote" class="fab">+</button>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+  import { getFirestore, collection, addDoc, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB9uDIMpuJhY2_SpEP21Vy0dtFq8-BfOvI",
+    authDomain: "notess-b2ac6.firebaseapp.com",
+    projectId: "notess-b2ac6",
+    storageBucket: "notess-b2ac6.firebasestorage.app",
+    messagingSenderId: "1046132893178",
+    appId: "1:1046132893178:web:ea5b390c90525c2c807043",
+    measurementId: "G-RH4CTWVBTH"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const authModal = document.getElementById("authModal");
+  const mainUI = document.getElementById("mainUI");
+  const loginBtn = document.getElementById("loginBtn");
+  const signupBtn = document.getElementById("signupBtn");
+  const email = document.getElementById("email");
+  const password = document.getElementById("password");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const newNote = document.getElementById("newNote");
+  const noteList = document.getElementById("noteList");
+  const noteTitle = document.getElementById("noteTitle");
+  const noteBody = document.getElementById("noteBody");
+
+  let activeNoteId = null;
+
+  loginBtn.onclick = async ()=>{
+    try{ await signInWithEmailAndPassword(auth,email.value,password.value);}catch(e){alert(e.message)}
+  }
+
+  signupBtn.onclick = async ()=>{
+    try{ await createUserWithEmailAndPassword(auth,email.value,password.value);}catch(e){alert(e.message)}
+  }
+
+  logoutBtn.onclick = ()=> signOut(auth);
+
+  onAuthStateChanged(auth,user=>{
+    if(user){
+      authModal.style.display="none";
+      mainUI.style.display="block";
+      loadNotes(user.uid);
+    }else{
+      authModal.style.display="flex";
+      mainUI.style.display="none";
+    }
+  });
+
+  function loadNotes(uid){
+    onSnapshot(collection(db,"users",uid,"notes"),(snap)=>{
+      noteList.innerHTML="";
+      snap.forEach(doc=>{
+        const d = doc.data();
+        const div = document.createElement("div");
+        div.className="note-item" + (doc.id===activeNoteId ? " active":"");
+        div.innerHTML = `<b>${d.title||"Untitled"}</b><br><span style='font-size:12px;color:var(--muted)'>${d.body?.slice(0,50)||""}</span>`;
+        div.onclick = ()=> openNote(doc.id,d);
+        noteList.appendChild(div);
+      });
+    });
+  }
+
+  function openNote(id,data){
+    activeNoteId=id;
+    noteTitle.value=data.title||"";
+    noteBody.innerText=data.body||"";
+  }
+
+  newNote.onclick = async ()=>{
+    const user = auth.currentUser;
+    if(!user) return;
+    const id = await addDoc(collection(db,"users",user.uid,"notes"),{
+      title:"New Note",body:"",createdAt:serverTimestamp()
+    });
+    activeNoteId = id.id;
+  }
+
+  noteTitle.oninput = ()=> saveNote();
+  noteBody.oninput = ()=> saveNote();
+
+  async function saveNote(){
+    const user = auth.currentUser;
+    if(!user || !activeNoteId) return;
+    await setDoc(doc(db,"users",user.uid,"notes",activeNoteId),{
+      title:noteTitle.value,
+      body:noteBody.innerText,
+      updatedAt:serverTimestamp()
+    },{merge:true});
+  }
+</script>
+
 </body>
 </html>
