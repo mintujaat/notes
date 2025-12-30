@@ -1,111 +1,223 @@
-<!-- FULL ANIMATED VERSION WITH LOADING SCREEN + MODERN UI -->
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Animated Notes</title>
+  <title>NotesHub Pro</title>
 
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
     :root{
-      --bg-start:#0a0f1c;
-      --bg-end:#111726;
-      --card:#161b22;
-      --accent:#7c3aed;
-      --accent2:#06b6d4;
-      --text:#e6eef8;
-      --muted:#8b9bb5;
+      --bg:#0f172a;
+      --card:#1e293b;
+      --card-hover:#334155;
+      --accent:#3b82f6;
+      --accent-dark:#2563eb;
+      --success:#10b981;
+      --danger:#ef4444;
+      --warning:#f59e0b;
+      --text:#f1f5f9;
+      --muted:#94a3b8;
+      --border:#334155;
     }
 
-    *{box-sizing:border-box; font-family:Inter}
-    body{margin:0;background:linear-gradient(var(--bg-start),var(--bg-end));color:var(--text);height:100vh;overflow:hidden}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden}
 
-    /* ------------ Loading Screen -------------- */
-    #loader{
-      position:fixed;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#0009;z-index:100;
-      animation:fadeOut 0.5s ease forwards; animation-delay:1.3s;
-    }
+    /* Loading */
+    #loader{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:100;animation:fadeOut .5s 1.5s forwards}
     @keyframes fadeOut{to{opacity:0;visibility:hidden}}
-    .spinner{
-      width:50px;height:50px;border-radius:50%;border:5px solid #444;border-top-color:var(--accent);animation:spin 0.8s linear infinite;
-    }
+    .spinner{width:50px;height:50px;border:4px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
 
-    /* ------------ Login Modal -------------- */
-    .modal{position:fixed;top:0;left:0;width:100%;height:100%;background:#000c;display:flex;align-items:center;justify-content:center;z-index:20}
-    .modal-card{width:340px;background:var(--card);padding:20px;border-radius:14px;box-shadow:0 8px 30px #0007;animation:pop .4s ease}
-    @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
-    .input{width:100%;padding:12px;border:none;border-radius:8px;margin-top:12px;background:#0d1117;color:white}
-    .btn{padding:12px 14px;border-radius:8px;border:none;cursor:pointer;margin-top:12px;font-weight:600}
-    .primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#000}
-    .sec{background:#30363d;color:white}
+    /* Auth Modal */
+    .modal{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:50}
+    .modal-card{width:400px;background:var(--card);padding:32px;border-radius:16px;box-shadow:0 20px 60px #0008;animation:pop .4s ease}
+    @keyframes pop{from{transform:scale(.85);opacity:0}}
+    .modal-card h2{font-size:28px;margin-bottom:8px;background:linear-gradient(135deg,var(--accent),#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .modal-card p{color:var(--muted);margin-bottom:24px}
+    .input{width:100%;padding:14px;border:2px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font-size:15px;margin-bottom:12px;transition:.2s}
+    .input:focus{outline:none;border-color:var(--accent)}
+    .btn{width:100%;padding:14px;border-radius:10px;border:none;cursor:pointer;font-weight:600;font-size:15px;transition:.2s}
+    .btn-primary{background:var(--accent);color:white}
+    .btn-primary:hover{background:var(--accent-dark);transform:translateY(-2px)}
+    .btn-secondary{background:var(--card-hover);color:var(--text);margin-top:8px}
+    .btn-secondary:hover{background:var(--border)}
 
-    /* ------------ Main Layout -------------- */
-    #mainUI{display:none;height:100vh;overflow:hidden;padding:20px;animation:fadeIn .4s ease}
-    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    /* Main Layout */
+    #mainUI{display:none;height:100vh;animation:fadeIn .5s ease}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(20px)}}
 
-    .container{display:grid;grid-template-columns:300px 1fr;gap:20px;height:100%}
+    .app-container{display:grid;grid-template-columns:280px 1fr;height:100vh}
 
     /* Sidebar */
-    .sidebar{background:var(--card);padding:15px;border-radius:14px;height:100%;display:flex;flex-direction:column}
-    .note-item{padding:12px;border-radius:10px;background:#0f131a;cursor:pointer;margin-bottom:8px;transition:.2s}
-    .note-item:hover{background:#1a212d;transform:translateY(-2px)}
-    .note-item.active{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#000;font-weight:700}
+    .sidebar{background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+    .sidebar-header{padding:20px;border-bottom:1px solid var(--border)}
+    .logo{font-size:24px;font-weight:800;background:linear-gradient(135deg,var(--accent),#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .search-box{display:flex;align-items:center;gap:8px;background:var(--bg);padding:10px 14px;border-radius:10px;margin-top:12px}
+    .search-box input{border:none;background:none;color:var(--text);flex:1;outline:none}
+    .search-icon{color:var(--muted)}
+
+    .notes-list{flex:1;overflow-y:auto;padding:12px}
+    .note-item{padding:14px;border-radius:10px;background:var(--bg);cursor:pointer;margin-bottom:8px;transition:.2s;border:2px solid transparent}
+    .note-item:hover{background:var(--card-hover);transform:translateX(4px)}
+    .note-item.active{border-color:var(--accent);background:var(--card-hover)}
+    .note-title{font-weight:600;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+    .note-preview{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .note-meta{display:flex;gap:8px;margin-top:6px;font-size:11px;color:var(--muted)}
+    .tag{background:var(--accent);color:white;padding:2px 8px;border-radius:6px;font-size:10px}
+    .pin-icon{color:var(--warning)}
+
+    .sidebar-footer{padding:12px;border-top:1px solid var(--border)}
 
     /* Editor */
-    .editor{background:var(--card);padding:20px;border-radius:14px;height:100%;display:flex;flex-direction:column}
-    #noteBody{flex:1;overflow-y:auto;margin-top:10px;padding:10px;background:#0d1117;border-radius:10px}
-    #noteTitle{padding:10px;border:none;width:100%;font-size:18px;border-radius:8px;background:#0d1117;color:white}
+    .editor-container{display:flex;flex-direction:column;background:var(--bg)}
+    .editor-header{padding:16px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:var(--card)}
+    .editor-actions{display:flex;gap:8px}
+    .icon-btn{padding:10px 14px;border-radius:8px;border:none;background:var(--bg);color:var(--text);cursor:pointer;transition:.2s;font-size:14px}
+    .icon-btn:hover{background:var(--card-hover);transform:translateY(-2px)}
+    .icon-btn.danger{color:var(--danger)}
+    .icon-btn.success{color:var(--success)}
 
-    /* Floating Buttons */
-    .fab{position:fixed;right:25px;bottom:25px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#000;border:none;width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:28px;box-shadow:0 8px 20px #0008;animation:pop .3s ease}
+    .toolbar{padding:12px 24px;border-bottom:1px solid var(--border);display:flex;gap:8px;background:var(--card)}
+    .tool-btn{padding:8px 12px;border-radius:6px;border:none;background:var(--bg);color:var(--muted);cursor:pointer;transition:.2s;font-size:13px;font-weight:500}
+    .tool-btn:hover{background:var(--card-hover);color:var(--text)}
+    .tool-btn.active{background:var(--accent);color:white}
+
+    .editor-content{flex:1;overflow-y:auto;padding:24px}
+    #noteTitle{width:100%;padding:12px 24px;border:none;background:transparent;color:var(--text);font-size:32px;font-weight:700;outline:none;margin-bottom:16px}
+    #noteBody{min-height:400px;padding:12px 24px;border:none;background:transparent;color:var(--text);font-size:16px;line-height:1.7;outline:none}
+
+    /* FAB */
+    .fab{position:fixed;right:32px;bottom:32px;width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--accent),#8b5cf6);color:white;border:none;font-size:32px;cursor:pointer;box-shadow:0 8px 24px #0006;transition:.2s;display:flex;align-items:center;justify-content:center}
+    .fab:hover{transform:translateY(-4px) scale(1.05);box-shadow:0 12px 32px #0008}
+
+    /* Delete Modal */
+    .delete-modal{display:none;position:fixed;inset:0;background:#000c;z-index:60;align-items:center;justify-content:center}
+    .delete-modal.show{display:flex}
+    .delete-card{background:var(--card);padding:24px;border-radius:12px;max-width:400px;animation:pop .3s ease}
+    .delete-card h3{margin-bottom:12px;color:var(--danger)}
+    .delete-card p{color:var(--muted);margin-bottom:20px}
+    .delete-actions{display:flex;gap:8px}
+    .delete-actions .btn{width:auto;padding:10px 20px}
+
+    /* Tag Input */
+    .tag-input-container{display:flex;flex-wrap:wrap;gap:6px;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--border);align-items:center}
+    .tag-chip{background:var(--accent);color:white;padding:4px 10px;border-radius:6px;font-size:12px;display:flex;align-items:center;gap:6px}
+    .tag-chip button{background:none;border:none;color:white;cursor:pointer;font-size:16px}
+    #tagInput{border:none;background:none;color:var(--text);padding:6px;outline:none;flex:1;min-width:100px}
+
+    /* Stats Bar */
+    .stats-bar{padding:8px 24px;background:var(--card);border-top:1px solid var(--border);display:flex;gap:16px;font-size:12px;color:var(--muted)}
+
+    /* Scrollbar */
+    ::-webkit-scrollbar{width:8px;height:8px}
+    ::-webkit-scrollbar-track{background:var(--bg)}
+    ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+    ::-webkit-scrollbar-thumb:hover{background:var(--card-hover)}
   </style>
 </head>
 <body>
 
-<!-- LOADING SCREEN -->
 <div id="loader"><div class="spinner"></div></div>
 
-<!-- LOGIN MODAL -->
+<!-- Auth Modal -->
 <div id="authModal" class="modal">
   <div class="modal-card">
-    <h2>Welcome Back</h2>
-    <input id="email" class="input" placeholder="Email" />
+    <h2>NotesHub Pro</h2>
+    <p>Your professional note-taking companion</p>
+    <input id="email" class="input" placeholder="Email address" type="email" />
     <input id="password" class="input" placeholder="Password" type="password" />
-    <button id="loginBtn" class="btn primary">Login</button>
-    <button id="signupBtn" class="btn sec">Signup</button>
+    <button id="loginBtn" class="btn btn-primary">Sign In</button>
+    <button id="signupBtn" class="btn btn-secondary">Create Account</button>
   </div>
 </div>
 
-<!-- MAIN UI -->
+<!-- Main UI -->
 <div id="mainUI">
-  <div class="container">
-
-    <!-- SIDEBAR -->
+  <div class="app-container">
+    
+    <!-- Sidebar -->
     <div class="sidebar">
-      <h2>Your Notes</h2>
-      <div id="noteList" style="overflow-y:auto;flex:1"></div>
-      <button id="logoutBtn" class="btn sec">Logout</button>
+      <div class="sidebar-header">
+        <div class="logo">📝 NotesHub</div>
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input id="searchInput" placeholder="Search notes..." />
+        </div>
+      </div>
+      
+      <div class="notes-list" id="notesList"></div>
+      
+      <div class="sidebar-footer">
+        <button id="logoutBtn" class="btn btn-secondary">Sign Out</button>
+      </div>
     </div>
 
-    <!-- EDITOR -->
-    <div class="editor">
-      <input id="noteTitle" placeholder="Note title..." />
-      <div id="noteBody" contenteditable="true">Start typing...</div>
+    <!-- Editor -->
+    <div class="editor-container">
+      <div class="editor-header">
+        <div class="editor-actions">
+          <button id="pinBtn" class="icon-btn" title="Pin Note">📌</button>
+          <button id="favoriteBtn" class="icon-btn" title="Favorite">⭐</button>
+          <button id="shareBtn" class="icon-btn" title="Share">🔗</button>
+        </div>
+        <div class="editor-actions">
+          <button id="saveBtn" class="icon-btn success" title="Save">💾 Saved</button>
+          <button id="deleteBtn" class="icon-btn danger" title="Delete">🗑️</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="tool-btn" data-cmd="bold"><b>B</b></button>
+        <button class="tool-btn" data-cmd="italic"><i>I</i></button>
+        <button class="tool-btn" data-cmd="underline"><u>U</u></button>
+        <button class="tool-btn" data-cmd="insertUnorderedList">• List</button>
+        <button class="tool-btn" data-cmd="insertOrderedList">1. List</button>
+        <button class="tool-btn" data-cmd="formatBlock" data-val="h1">H1</button>
+        <button class="tool-btn" data-cmd="formatBlock" data-val="h2">H2</button>
+      </div>
+
+      <div class="tag-input-container">
+        <div id="tagsContainer"></div>
+        <input id="tagInput" placeholder="Add tag..." />
+      </div>
+
+      <div class="editor-content">
+        <input id="noteTitle" placeholder="Untitled Note" />
+        <div id="noteBody" contenteditable="true" placeholder="Start writing..."></div>
+      </div>
+
+      <div class="stats-bar">
+        <span id="wordCount">0 words</span>
+        <span id="charCount">0 characters</span>
+        <span id="lastSaved">Not saved</span>
+      </div>
     </div>
 
   </div>
 </div>
 
-<!-- FAB BUTTON -->
-<button id="newNote" class="fab">+</button>
+<!-- FAB -->
+<button id="newNoteBtn" class="fab">+</button>
+
+<!-- Delete Modal -->
+<div id="deleteModal" class="delete-modal">
+  <div class="delete-card">
+    <h3>⚠️ Delete Note?</h3>
+    <p>This action cannot be undone. Are you sure you want to delete this note?</p>
+    <div class="delete-actions">
+      <button id="cancelDelete" class="btn btn-secondary">Cancel</button>
+      <button id="confirmDelete" class="btn btn-primary" style="background:var(--danger)">Delete</button>
+    </div>
+  </div>
+</div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
   import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-  import { getFirestore, collection, addDoc, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyB9uDIMpuJhY2_SpEP21Vy0dtFq8-BfOvI",
@@ -121,6 +233,11 @@
   const auth = getAuth(app);
   const db = getFirestore(app);
 
+  let activeNoteId = null;
+  let allNotes = [];
+  let saveTimeout = null;
+
+  // DOM Elements
   const authModal = document.getElementById("authModal");
   const mainUI = document.getElementById("mainUI");
   const loginBtn = document.getElementById("loginBtn");
@@ -128,75 +245,300 @@
   const email = document.getElementById("email");
   const password = document.getElementById("password");
   const logoutBtn = document.getElementById("logoutBtn");
-  const newNote = document.getElementById("newNote");
-  const noteList = document.getElementById("noteList");
+  const newNoteBtn = document.getElementById("newNoteBtn");
+  const notesList = document.getElementById("notesList");
   const noteTitle = document.getElementById("noteTitle");
   const noteBody = document.getElementById("noteBody");
+  const searchInput = document.getElementById("searchInput");
+  const saveBtn = document.getElementById("saveBtn");
+  const deleteBtn = document.getElementById("deleteBtn");
+  const pinBtn = document.getElementById("pinBtn");
+  const favoriteBtn = document.getElementById("favoriteBtn");
+  const deleteModal = document.getElementById("deleteModal");
+  const confirmDelete = document.getElementById("confirmDelete");
+  const cancelDelete = document.getElementById("cancelDelete");
+  const wordCount = document.getElementById("wordCount");
+  const charCount = document.getElementById("charCount");
+  const lastSaved = document.getElementById("lastSaved");
+  const tagInput = document.getElementById("tagInput");
+  const tagsContainer = document.getElementById("tagsContainer");
 
-  let activeNoteId = null;
+  // Auth
+  loginBtn.onclick = async () => {
+    try {
+      await signInWithEmailAndPassword(auth, email.value, password.value);
+    } catch (e) {
+      alert(e.message);
+    }
+  };
 
-  loginBtn.onclick = async ()=>{
-    try{ await signInWithEmailAndPassword(auth,email.value,password.value);}catch(e){alert(e.message)}
-  }
+  signupBtn.onclick = async () => {
+    try {
+      await createUserWithEmailAndPassword(auth, email.value, password.value);
+    } catch (e) {
+      alert(e.message);
+    }
+  };
 
-  signupBtn.onclick = async ()=>{
-    try{ await createUserWithEmailAndPassword(auth,email.value,password.value);}catch(e){alert(e.message)}
-  }
+  logoutBtn.onclick = () => signOut(auth);
 
-  logoutBtn.onclick = ()=> signOut(auth);
-
-  onAuthStateChanged(auth,user=>{
-    if(user){
-      authModal.style.display="none";
-      mainUI.style.display="block";
+  onAuthStateChanged(auth, user => {
+    if (user) {
+      authModal.style.display = "none";
+      mainUI.style.display = "block";
       loadNotes(user.uid);
-    }else{
-      authModal.style.display="flex";
-      mainUI.style.display="none";
+    } else {
+      authModal.style.display = "flex";
+      mainUI.style.display = "none";
     }
   });
 
-  function loadNotes(uid){
-    onSnapshot(collection(db,"users",uid,"notes"),(snap)=>{
-      noteList.innerHTML="";
-      snap.forEach(doc=>{
-        const d = doc.data();
-        const div = document.createElement("div");
-        div.className="note-item" + (doc.id===activeNoteId ? " active":"");
-        div.innerHTML = `<b>${d.title||"Untitled"}</b><br><span style='font-size:12px;color:var(--muted)'>${d.body?.slice(0,50)||""}</span>`;
-        div.onclick = ()=> openNote(doc.id,d);
-        noteList.appendChild(div);
+  // Load Notes
+  function loadNotes(uid) {
+    const q = query(collection(db, "users", uid, "notes"), orderBy("updatedAt", "desc"));
+    onSnapshot(q, snap => {
+      allNotes = [];
+      snap.forEach(doc => {
+        allNotes.push({ id: doc.id, ...doc.data() });
       });
+      renderNotes();
     });
   }
 
-  function openNote(id,data){
-    activeNoteId=id;
-    noteTitle.value=data.title||"";
-    noteBody.innerText=data.body||"";
-  }
+  function renderNotes(filter = "") {
+    notesList.innerHTML = "";
+    const filtered = allNotes.filter(n => 
+      (n.title?.toLowerCase().includes(filter.toLowerCase()) || 
+       n.body?.toLowerCase().includes(filter.toLowerCase()))
+    );
 
-  newNote.onclick = async ()=>{
-    const user = auth.currentUser;
-    if(!user) return;
-    const id = await addDoc(collection(db,"users",user.uid,"notes"),{
-      title:"New Note",body:"",createdAt:serverTimestamp()
+    // Sort: pinned first
+    filtered.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+    filtered.forEach(note => {
+      const div = document.createElement("div");
+      div.className = "note-item" + (note.id === activeNoteId ? " active" : "");
+      
+      const tags = note.tags?.map(t => `<span class="tag">${t}</span>`).join("") || "";
+      const pinIcon = note.pinned ? '<span class="pin-icon">📌</span>' : "";
+      const favIcon = note.favorite ? '⭐' : '';
+      
+      div.innerHTML = `
+        <div class="note-title">
+          <span>${note.title || "Untitled"} ${favIcon}</span>
+          ${pinIcon}
+        </div>
+        <div class="note-preview">${note.body?.replace(/<[^>]*>/g, '').slice(0, 60) || "No content"}</div>
+        <div class="note-meta">
+          ${tags}
+        </div>
+      `;
+      
+      div.onclick = () => openNote(note.id, note);
+      notesList.appendChild(div);
     });
-    activeNoteId = id.id;
   }
 
-  noteTitle.oninput = ()=> saveNote();
-  noteBody.oninput = ()=> saveNote();
+  // Open Note
+  function openNote(id, data) {
+    activeNoteId = id;
+    noteTitle.value = data.title || "";
+    noteBody.innerHTML = data.body || "";
+    
+    // Render tags
+    tagsContainer.innerHTML = "";
+    (data.tags || []).forEach(tag => addTagChip(tag));
+    
+    updateStats();
+    renderNotes(searchInput.value);
+  }
 
-  async function saveNote(){
+  // New Note
+  newNoteBtn.onclick = async () => {
     const user = auth.currentUser;
-    if(!user || !activeNoteId) return;
-    await setDoc(doc(db,"users",user.uid,"notes",activeNoteId),{
-      title:noteTitle.value,
-      body:noteBody.innerText,
-      updatedAt:serverTimestamp()
-    },{merge:true});
+    if (!user) return;
+    
+    const docRef = await addDoc(collection(db, "users", user.uid, "notes"), {
+      title: "Untitled Note",
+      body: "",
+      tags: [],
+      pinned: false,
+      favorite: false,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+    
+    activeNoteId = docRef.id;
+    noteTitle.value = "Untitled Note";
+    noteBody.innerHTML = "";
+    tagsContainer.innerHTML = "";
+  };
+
+  // Auto-save
+  function autoSave() {
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(async () => {
+      const user = auth.currentUser;
+      if (!user || !activeNoteId) return;
+      
+      const currentNote = allNotes.find(n => n.id === activeNoteId);
+      const tags = currentNote?.tags || [];
+      
+      await setDoc(doc(db, "users", user.uid, "notes", activeNoteId), {
+        title: noteTitle.value || "Untitled",
+        body: noteBody.innerHTML,
+        tags: tags,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      
+      saveBtn.innerHTML = "💾 Saved";
+      lastSaved.textContent = `Saved at ${new Date().toLocaleTimeString()}`;
+      setTimeout(() => saveBtn.innerHTML = "💾 Save", 2000);
+    }, 1000);
   }
+
+  noteTitle.oninput = () => {
+    saveBtn.innerHTML = "💾 Saving...";
+    autoSave();
+    updateStats();
+  };
+
+  noteBody.oninput = () => {
+    saveBtn.innerHTML = "💾 Saving...";
+    autoSave();
+    updateStats();
+  };
+
+  // Stats
+  function updateStats() {
+    const text = noteBody.innerText || "";
+    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    const chars = text.length;
+    
+    wordCount.textContent = `${words} word${words !== 1 ? 's' : ''}`;
+    charCount.textContent = `${chars} character${chars !== 1 ? 's' : ''}`;
+  }
+
+  // Toolbar
+  document.querySelectorAll(".tool-btn").forEach(btn => {
+    btn.onclick = () => {
+      const cmd = btn.dataset.cmd;
+      const val = btn.dataset.val;
+      
+      if (val) {
+        document.execCommand(cmd, false, val);
+      } else {
+        document.execCommand(cmd);
+      }
+      
+      noteBody.focus();
+      autoSave();
+    };
+  });
+
+  // Pin/Favorite
+  pinBtn.onclick = async () => {
+    if (!activeNoteId) return;
+    const note = allNotes.find(n => n.id === activeNoteId);
+    const user = auth.currentUser;
+    
+    await setDoc(doc(db, "users", user.uid, "notes", activeNoteId), {
+      pinned: !note.pinned
+    }, { merge: true });
+  };
+
+  favoriteBtn.onclick = async () => {
+    if (!activeNoteId) return;
+    const note = allNotes.find(n => n.id === activeNoteId);
+    const user = auth.currentUser;
+    
+    await setDoc(doc(db, "users", user.uid, "notes", activeNoteId), {
+      favorite: !note.favorite
+    }, { merge: true });
+  };
+
+  // Delete
+  deleteBtn.onclick = () => {
+    if (!activeNoteId) return;
+    deleteModal.classList.add("show");
+  };
+
+  cancelDelete.onclick = () => {
+    deleteModal.classList.remove("show");
+  };
+
+  confirmDelete.onclick = async () => {
+    if (!activeNoteId) return;
+    const user = auth.currentUser;
+    
+    await deleteDoc(doc(db, "users", user.uid, "notes", activeNoteId));
+    
+    activeNoteId = null;
+    noteTitle.value = "";
+    noteBody.innerHTML = "";
+    tagsContainer.innerHTML = "";
+    deleteModal.classList.remove("show");
+  };
+
+  // Tags
+  tagInput.onkeydown = async (e) => {
+    if (e.key === "Enter" && tagInput.value.trim()) {
+      e.preventDefault();
+      const tag = tagInput.value.trim();
+      const user = auth.currentUser;
+      
+      if (!activeNoteId) return;
+      
+      const note = allNotes.find(n => n.id === activeNoteId);
+      const tags = note?.tags || [];
+      
+      if (!tags.includes(tag)) {
+        tags.push(tag);
+        await setDoc(doc(db, "users", user.uid, "notes", activeNoteId), {
+          tags: tags
+        }, { merge: true });
+      }
+      
+      tagInput.value = "";
+    }
+  };
+
+  function addTagChip(tag) {
+    const chip = document.createElement("div");
+    chip.className = "tag-chip";
+    chip.innerHTML = `${tag} <button onclick="removeTag('${tag}')">×</button>`;
+    tagsContainer.appendChild(chip);
+  }
+
+  window.removeTag = async (tag) => {
+    const user = auth.currentUser;
+    if (!activeNoteId) return;
+    
+    const note = allNotes.find(n => n.id === activeNoteId);
+    const tags = (note?.tags || []).filter(t => t !== tag);
+    
+    await setDoc(doc(db, "users", user.uid, "notes", activeNoteId), {
+      tags: tags
+    }, { merge: true });
+  };
+
+  // Search
+  searchInput.oninput = (e) => {
+    renderNotes(e.target.value);
+  };
+
+  // Share
+  shareBtn.onclick = () => {
+    if (!activeNoteId) return;
+    const text = `${noteTitle.value}\n\n${noteBody.innerText}`;
+    
+    if (navigator.share) {
+      navigator.share({ title: noteTitle.value, text: text });
+    } else {
+      navigator.clipboard.writeText(text);
+      alert("Note copied to clipboard!");
+    }
+  };
 </script>
 
 </body>
